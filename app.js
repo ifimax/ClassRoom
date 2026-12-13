@@ -1,9 +1,6 @@
 
 const SUPABASE_URL = "https://cewfuazdrzjbysvntcip.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rIESSgalT58Thszjsdxq2w_3QqAHu9Z";
-
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
 const SUBJECTS = ["Mathematik","Deutsch","Englisch","Spanisch","Geschichte","Biologie","Chemie","Physik","Erdkunde","Politik","Sport","Sonstiges"];
 const DAYS = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"];
 const $ = id => document.getElementById(id);
