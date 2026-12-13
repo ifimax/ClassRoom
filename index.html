@@ -19,15 +19,18 @@
       <p class="eyebrow">DAS DIGITALE KLASSENZIMMER</p>
       <h1>CLASSROOM<span>.</span></h1>
       <p class="muted">Unterrichtsmaterialien, Aufgaben und Neuigkeiten – an einem Ort.</p>
+
       <div class="auth-tabs">
-        <button class="auth-tab active" data-auth-tab="login">Anmelden</button>
-        <button class="auth-tab" data-auth-tab="register">Registrieren</button>
+        <button type="button" class="auth-tab active" onclick="showAuthTab('login')">Anmelden</button>
+        <button type="button" class="auth-tab" onclick="showAuthTab('register')">Registrieren</button>
       </div>
+
       <form id="login-form" class="stack">
         <label>E-Mail-Adresse<input id="login-email" type="email" autocomplete="email" required></label>
         <label>Passwort<input id="login-password" type="password" autocomplete="current-password" required minlength="8"></label>
         <button class="primary-btn" type="submit">Anmelden <span>→</span></button>
       </form>
+
       <form id="register-form" class="stack hidden">
         <label>Anzeigename<input id="register-name" maxlength="40" required placeholder="z. B. Alex"></label>
         <label>E-Mail-Adresse<input id="register-email" type="email" autocomplete="email" required></label>
@@ -36,6 +39,7 @@
         <button class="primary-btn" type="submit">Konto erstellen <span>→</span></button>
         <p class="fineprint">Mit der Registrierung wirst du der privaten Klasse zugeordnet. Verwende einen Anzeigenamen und teile keine privaten Daten.</p>
       </form>
+
       <p class="fineprint center">Privater Klassenbereich · Nur für eingeladene Mitglieder</p>
     </div>
   </section>
@@ -69,6 +73,7 @@
       <footer>CLASSROOM <span>·</span> Ein privater Ort für eure Klasse</footer>
     </main>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>
