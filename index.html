@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>CLASSROOM – Klassenportal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="auth-screen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark">C</div>
+      <p class="eyebrow">DAS DIGITALE KLASSENZIMMER</p>
+      <h1>CLASSROOM<span>.</span></h1>
+      <p class="muted">Unterrichtsmaterialien, Aufgaben und Neuigkeiten – an einem Ort.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Anmelden</button>
+        <button class="auth-tab" data-auth-tab="register">Registrieren</button>
+      </div>
+      <form id="login-form" class="stack">
+        <label>E-Mail-Adresse<input id="login-email" type="email" autocomplete="email" required></label>
+        <label>Passwort<input id="login-password" type="password" autocomplete="current-password" required minlength="8"></label>
+        <button class="primary-btn" type="submit">Anmelden <span>→</span></button>
+      </form>
+      <form id="register-form" class="stack hidden">
+        <label>Anzeigename<input id="register-name" maxlength="40" required placeholder="z. B. Alex"></label>
+        <label>E-Mail-Adresse<input id="register-email" type="email" autocomplete="email" required></label>
+        <label>Passwort<input id="register-password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Klassen-Code<input id="register-code" type="password" required autocomplete="off" placeholder="Code von eurem Admin"></label>
+        <button class="primary-btn" type="submit">Konto erstellen <span>→</span></button>
+        <p class="fineprint">Mit der Registrierung wirst du der privaten Klasse zugeordnet. Verwende einen Anzeigenamen und teile keine privaten Daten.</p>
+      </form>
+      <p class="fineprint center">Privater Klassenbereich · Nur für eingeladene Mitglieder</p>
+    </div>
+  </section>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark small">C</span><span>CLASSROOM<small>CLASS PORTAL</small></span></a>
+      <div class="side-label">MENÜ</div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="dashboard"><b>⌂</b> Übersicht</button>
+        <button class="nav-item" data-page="materials"><b>▤</b> Materialien</button>
+        <button class="nav-item" data-page="homework"><b>✓</b> Hausaufgaben</button>
+        <button class="nav-item" data-page="schedule"><b>▦</b> Stundenplan</button>
+        <button class="nav-item" data-page="news"><b>◉</b> Neuigkeiten</button>
+        <button class="nav-item" data-page="absence"><b>◷</b> Abwesenheit</button>
+        <button class="nav-item admin-only hidden" data-page="admin"><b>⚙</b> Adminbereich</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-mini"><div class="avatar" id="avatar">?</div><div><strong id="user-name">Mitglied</strong><small id="user-role">Schüler</small></div></div>
+        <button id="theme-toggle" class="theme-btn">◐ <span>Design wechseln</span></button>
+        <button id="logout-btn" class="logout-btn">↪ Abmelden</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow" id="page-kicker">DEIN KLASSENPORTAL</p><h2 id="page-title">Übersicht</h2></div>
+        <div class="top-actions"><div class="date-pill" id="today-label"></div><button class="mobile-theme" id="mobile-theme">◐</button></div>
+      </header>
+      <div id="page-content"></div>
+      <footer>CLASSROOM <span>·</span> Ein privater Ort für eure Klasse</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
