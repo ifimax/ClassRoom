@@ -1,5 +1,6 @@
+from pathlib import Path
 
-const SUPABASE_URL = "https://cewfuazdrzjbysvntcip.supabase.co";
+source = r'''const SUPABASE_URL = "https://cewfuazdrzjbysvntcip.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_rIESSgalT58Thszjsdxq2w_3QqAHu9Z";
 const SUBJECTS = ["Mathematik","Deutsch","Englisch","Spanisch","Geschichte","Biologie","Chemie","Physik","Erdkunde","Politik","Sport","Sonstiges"];
 const DAYS = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag"];
@@ -11,19 +12,158 @@ function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function dateLabel(v){return v?new Date(v).toLocaleDateString("de-DE",{day:"2-digit",month:"short",year:"numeric"}):""}
 function subjectOptions(selected=""){return SUBJECTS.map(s=>`<option ${s===selected?"selected":""}>${s}</option>`).join("")}
 function requireConfig(){if(SUPABASE_URL.includes("PASTE_")||SUPABASE_ANON_KEY.includes("PASTE_")){toast("Bitte zuerst Supabase URL und anon key in app.js eintragen.");return false}return true}
-async function init(){
-  const saved=localStorage.getItem("classroom-theme")||"light";document.documentElement.dataset.theme=saved;
-  $("today-label").textContent=new Date().toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"long"});
-  $("theme-toggle").onclick=$("mobile-theme").onclick=toggleTheme;
-  document.querySelectorAll("[data-auth-tab]").forEach(b=>b.onclick=()=>showAuthTab(b.dataset.authTab));
-  $("login-form").onsubmit=login;$("register-form").onsubmit=register;$("logout-btn").onclick=logout;
-  document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>navigate(b.dataset.page));
-  if(!requireConfig())return;
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data:{session}}=await db.auth.getSession();
-  if(session) await enterApp(session.user);
-  db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!currentUser)await enterApp(session.user);if(!session){currentUser=null;$("app").classList.add("hidden");$("auth-screen").classList.remove("hidden")}});
+
+/* Passwort-Wiederherstellung: Link anfordern */
+async function requestPasswordReset(){
+  const email=$("login-email").value.trim();
+
+  if(!email){
+    toast("Bitte zuerst deine E-Mail-Adresse eingeben.");
+    return;
+  }
+
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin+window.location.pathname
+  });
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("E-Mail zum Zurücksetzen wurde versendet.");
 }
+
+/* Passwort-Wiederherstellung: Formular anzeigen und neues Passwort speichern */
+function showPasswordRecovery(){
+  $("app").classList.add("hidden");
+  $("auth-screen").classList.remove("hidden");
+
+  $("auth-screen").innerHTML=`
+    <div class="auth-card">
+      <div class="brand-mark">C</div>
+      <p class="eyebrow">ACCOUNT WIEDERHERSTELLEN</p>
+      <h1>NEUES PASSWORT<span>.</span></h1>
+      <p class="muted">Lege ein neues Passwort für deinen CLASSROOM-Account fest.</p>
+
+      <form id="recovery-form" class="stack">
+        <label>Neues Passwort
+          <input id="new-password" type="password" minlength="8" required placeholder="Mindestens 8 Zeichen">
+        </label>
+
+        <label>Passwort wiederholen
+          <input id="repeat-password" type="password" minlength="8" required placeholder="Passwort erneut eingeben">
+        </label>
+
+        <button class="primary-btn">Passwort speichern <span>→</span></button>
+      </form>
+    </div>
+  `;
+
+  $("recovery-form").onsubmit=async e=>{
+    e.preventDefault();
+
+    const password=$("new-password").value;
+    const repeat=$("repeat-password").value;
+
+    if(password!==repeat){
+      toast("Die Passwörter stimmen nicht überein.");
+      return;
+    }
+
+    if(password.length<8){
+      toast("Das Passwort muss mindestens 8 Zeichen lang sein.");
+      return;
+    }
+
+    const {error}=await db.auth.updateUser({password});
+
+    if(error){
+      toast(error.message);
+      return;
+    }
+
+    toast("Passwort erfolgreich geändert.");
+    await db.auth.signOut();
+
+    window.location.replace(
+      window.location.origin+window.location.pathname
+    );
+  };
+}
+
+async function init(){
+  const saved=localStorage.getItem("classroom-theme")||"light";
+  document.documentElement.dataset.theme=saved;
+
+  $("today-label").textContent=new Date().toLocaleDateString("de-DE",{
+    weekday:"short",
+    day:"2-digit",
+    month:"long"
+  });
+
+  $("theme-toggle").onclick=$("mobile-theme").onclick=toggleTheme;
+
+  document.querySelectorAll("[data-auth-tab]").forEach(b=>{
+    b.onclick=()=>showAuthTab(b.dataset.authTab);
+  });
+
+  $("login-form").onsubmit=login;
+  $("register-form").onsubmit=register;
+  $("logout-btn").onclick=logout;
+
+  document.querySelectorAll(".nav-item").forEach(b=>{
+    b.onclick=()=>navigate(b.dataset.page);
+  });
+
+  if(!requireConfig())return;
+
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+  // Supabase erkennt den Recovery-Link und löst PASSWORD_RECOVERY aus.
+  const recoveryMode=
+    /type=recovery/.test(window.location.hash) ||
+    new URLSearchParams(window.location.search).get("type")==="recovery";
+
+  db.auth.onAuthStateChange(async(event,session)=>{
+    if(recoveryMode||event==="PASSWORD_RECOVERY"){
+      showPasswordRecovery();
+      return;
+    }
+
+    if(session&&!currentUser){
+      await enterApp(session.user);
+    }
+
+    if(!session){
+      currentUser=null;
+      $("app").classList.add("hidden");
+      $("auth-screen").classList.remove("hidden");
+    }
+  });
+
+  const {data:{session}}=await db.auth.getSession();
+
+  if(recoveryMode){
+    showPasswordRecovery();
+    return;
+  }
+
+  if(session){
+    await enterApp(session.user);
+  }
+
+  // Link zum Anfordern einer Passwort-Wiederherstellungs-E-Mail.
+  const forgotLink=document.createElement("button");
+  forgotLink.type="button";
+  forgotLink.className="logout-btn";
+  forgotLink.textContent="Passwort vergessen?";
+  forgotLink.style.marginTop="12px";
+  forgotLink.onclick=requestPasswordReset;
+
+  $("login-form").insertAdjacentElement("afterend",forgotLink);
+}
+
 function toggleTheme(){const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;localStorage.setItem("classroom-theme",next)}
 function showAuthTab(tab){document.querySelectorAll(".auth-tab").forEach(b=>b.classList.toggle("active",b.dataset.authTab===tab));$("login-form").classList.toggle("hidden",tab!=="login");$("register-form").classList.toggle("hidden",tab!=="register")}
 async function login(e){e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("login-email").value,password:$("login-password").value});if(error)toast(error.message)}
@@ -68,3 +208,8 @@ $("absence-form").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;
 async function renderAdmin(host){if(profile.role!=="admin"){host.innerHTML=empty("Kein Zugriff.");return}const {data:members,error}=await db.from("class_members").select("*").order("created_at");if(error)throw error;host.innerHTML=`<div class="admin-note"><strong>Administratorbereich.</strong> Verwalte Klassenmitglieder und entferne bei Bedarf Zugänge. Gib den Klassen-Code nur an Personen aus eurer Klasse weiter. Ändere den Code im Supabase-Dashboard in der Tabelle <code>class_settings</code>.</div><section class="panel"><h3>Klassenmitglieder (${members.length})</h3><div class="list">${members.map(m=>`<div class="list-row"><div class="avatar">${esc((m.display_name||"?")[0].toUpperCase())}</div><div style="flex:1"><strong>${esc(m.display_name)}</strong><small>${m.role==="admin"?"Administrator":"Klassenmitglied"}</small></div>${m.user_id!==currentUser.id?`<button class="danger-btn" data-remove="${m.user_id}">Entfernen</button>`:"<span class='tag'>Du</span>"}</div>`).join("")}</div></section>`;
 host.querySelectorAll("[data-remove]").forEach(b=>b.onclick=async()=>{if(!confirm("Mitglied wirklich aus der Klasse entfernen?"))return;const {error}=await db.rpc("admin_remove_member",{p_user_id:b.dataset.remove});if(error)toast(error.message);else{toast("Mitglied entfernt.");renderPage()}})}
 init();
+'''
+
+path = Path("/mnt/data/app.js")
+path.write_text(source, encoding="utf-8")
+print(f"Fertige Datei erstellt: {path.name} ({len(source):,} Zeichen)")
