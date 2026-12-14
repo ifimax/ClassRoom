@@ -21,8 +21,12 @@
       <p class="muted">Unterrichtsmaterialien, Aufgaben und Neuigkeiten – an einem Ort.</p>
 
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" onclick="showAuthTab('login')">Anmelden</button>
-        <button type="button" class="auth-tab" onclick="showAuthTab('register')">Registrieren</button>
+  <button type="button" class="auth-tab active" data-auth-tab="login">
+    Anmelden
+  </button>
+  <button type="button" class="auth-tab" data-auth-tab="register">
+    Registrieren
+  </button>
       </div>
 
       <form id="login-form" class="stack">
